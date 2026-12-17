@@ -4,6 +4,7 @@ import api from "../api/axios";
 //     return api.get("/posts")
 // }
 
+//request config
 export const getPosts=(filters={})=>{
     return api.get("/posts",{  //parameter pass
         params:filters,
@@ -25,7 +26,7 @@ export const updatePost=(id,postData)=>{
 export const deletePost=(id)=>{
     return api.delete(`/posts/${id}`)
 }
-
+// request config
 export const createProtectPost=(postData,token)=>{
     return api.get("/posts",postData,{
         headers:{
