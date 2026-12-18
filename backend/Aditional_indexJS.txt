@@ -1,0 +1,203 @@
+--------------index.js file For token-----------------
+
+import 'dotenv/config'
+import express from 'express'
+import cors from 'cors'
+import connectionDB from './config/db.js'
+import router from './routes/postRoutes.js'
+import jwt from 'jsonwebtoken'
+connectionDB()
+
+const app = express()
+//ka matlab Express ki ETag caching band karna hai taake browser 
+// cached copy ki bajaye har request par fresh data aur 200 status code le.
+app.set('etag', false)
+app.use(cors({
+    origin:'http://localhost:5173'
+}))
+
+const payload={
+    userId:'123',
+    email:'student@example.com',
+    role:'student'
+}
+// token generate
+const token=jwt.sign(payload,process.env.JWT_SECRET,{
+    expiresIn:'1h'
+})
+console.log('\nfull jwt:\n')
+console.log(token)
+const parts=token.split(".")
+console.log('\nNumber of parts: ',parts.length)
+console.log('\nHeader: ',parts[0]) 
+console.log('\nPayload: ',parts[1]) 
+console.log('\nSignature: ',parts[2])
+
+//decode read the payload,but does not provide that token is valid
+const decodedpayload=jwt.decode(token)
+console.log('\nDecoded payload:\n')
+console.log(decodedpayload)
+
+//header or payload decoded
+const completeToken=jwt.decode(token,{complete:true})
+console.log('\nDecoded Header:\n')
+console.log(completeToken.header)
+const modifiedToken=token.slice(0,-1) + 'X'
+
+//vrify check the signature and expiration
+try{
+    // const verifiedPayload=jwt.verify(token,process.env.JWT_SECRET)
+    const verifiedPayload=jwt.verify(modifiedToken,process.env.JWT_SECRET)
+    console.log('nVerified token:\n')
+    console.log(verifiedPayload)
+}catch(error){
+    console.log('\nToken verified failed:')
+    console.log(error.message)
+}
+
+app.use(express.json())
+app.use('/api/posts', router)
+
+
+const PORT = process.env.PORT || 3000
+app.listen(PORT, () => {
+    console.log(`server run on port ${PORT}`)
+})
+
+
+------------------------------------------------------------------------------------------------------
+
+------------------------- index.js file  Password security -----------------------------------
+import 'dotenv/config'
+import express from 'express'
+import cors from 'cors'
+import connectionDB from './config/db.js'
+import router from './routes/postRoutes.js'
+import bcrypt from 'bcryptjs'
+connectionDB()
+
+const app = express()
+//ka matlab Express ki ETag caching band karna hai taake browser 
+// cached copy ki bajaye har request par fresh data aur 200 status code le.
+app.set('etag', false)
+
+async function testPassword() {
+    const password='123456'
+    const password1='123456'
+    const saltRound=10
+
+    const hashedPassword=await bcrypt.hash(password,saltRound)
+    const hashedPassword1=await bcrypt.hash(password1,saltRound)
+    console.log('haspassword',hashedPassword)
+    console.log('hash password 1',hashedPassword1)
+
+    // const hashedPassword=await bcrypt.hash(password,10);
+    // console.log('original passoword',password)
+    // console.log('hashed password',hashedPassword)
+}
+testPassword()
+
+app.use(cors({
+    origin:'http://localhost:5173'
+}))
+
+
+app.use(express.json())
+app.use('/api/posts', router)
+
+
+const PORT = process.env.PORT || 3000
+app.listen(PORT, () => {
+    console.log(`server run on port http://localhosts:${PORT}`)
+})
+
+
+--------------------------------------------------------------------------------------------
+
+
+--------------------------- Index.js file for sign up/Register and login store in DB ---------------------------------------
+import 'dotenv/config'
+import express from 'express'
+import cors from 'cors'
+import connectionDB from './config/db.js'
+import router from './routes/postRoutes.js'
+import userRoute from './routes/userRoute.js'
+connectionDB()
+
+const app = express()
+//ka matlab Express ki ETag caching band karna hai taake browser 
+// cached copy ki bajaye har request par fresh data aur 200 status code le.
+app.set('etag', false)
+
+
+
+app.use(cors({
+    origin:'http://localhost:5173'
+}))
+
+
+app.use(express.json())
+app.use('/api/posts', router)
+app.use('/api/user',userRoute)
+
+const PORT = process.env.PORT || 3000
+app.listen(PORT, () => {
+    console.log(`server run on port http://localhost:${PORT}`)
+})
+Note:
+postman link test : (http://localhost:3000/api/user/register)
+postman link test : (http://localhost:3000/api/user/login)
+
+
+-----------------------------------------------------------------------------------------------------
+
+--------------------------- Auth middleware----------------------------
+
+import 'dotenv/config'
+import express from 'express'
+import cors from 'cors'
+import connectionDB from './config/db.js'
+import router from './routes/postRoutes.js'
+import userRoute from './routes/userRoute.js'
+import { authMiddleware } from './middleware/authMiddleWare.js'
+connectionDB()
+
+const app = express()
+//ka matlab Express ki ETag caching band karna hai taake browser 
+// cached copy ki bajaye har request par fresh data aur 200 status code le.
+app.set('etag', false)
+
+
+
+app.use(cors({
+    origin:'http://localhost:5173'
+}))
+
+
+app.use(express.json())
+app.use('/api/posts', router)
+app.use('/api/user',userRoute)
+
+
+app.get('/profile',authMiddleware,(req,res)=>{
+    res.json({
+        message:"protected route",
+        user:req.user,
+    })
+})
+
+const PORT = process.env.PORT || 3000
+app.listen(PORT, () => {
+    console.log(`server run on port http://localhost:${PORT}`)
+})
+
+Note:
+postman py login kry gy:
+postman link test post method : (http://localhost:3000/api/user/login)
+
+is sy jo token ay ga copy kry gy phr headers my authorization or copy token paste kry
+ gy ( Bearer(paste token))
+phly Bearer likh k token paste kr dy gy
+
+phr hum postman: get method (http://localhost:3000/profile) 
+agr esy same likhy gy Bearer word k begiir to error ay ga

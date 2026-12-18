@@ -3,19 +3,35 @@ import express from 'express'
 import cors from 'cors'
 import connectionDB from './config/db.js'
 import router from './routes/postRoutes.js'
-
+import userRoute from './routes/userRoute.js'
+import { authMiddleware } from './middleware/authMiddleWare.js'
 connectionDB()
 
 const app = express()
 //ka matlab Express ki ETag caching band karna hai taake browser 
 // cached copy ki bajaye har request par fresh data aur 200 status code le.
 app.set('etag', false)
-app.use(cors())
+
+
+
+app.use(cors({
+    origin:'http://localhost:5173'
+}))
+
+
 app.use(express.json())
 app.use('/api/posts', router)
+app.use('/api/user',userRoute)
 
+
+app.get('/profile',authMiddleware,(req,res)=>{
+    res.json({
+        message:"protected route",
+        user:req.user,
+    })
+})
 
 const PORT = process.env.PORT || 3000
 app.listen(PORT, () => {
-    console.log(`server run on port ${PORT}`)
+    console.log(`server run on port http://localhost:${PORT}`)
 })
