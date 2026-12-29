@@ -201,3 +201,55 @@ phly Bearer likh k token paste kr dy gy
 
 phr hum postman: get method (http://localhost:3000/profile) 
 agr esy same likhy gy Bearer word k begiir to error ay ga
+
+
+
+---------------------------------------------------------------------------------------------------
+
+<---------------------------> Role based authorization <------------------------------------------->
+import 'dotenv/config'
+import express from 'express'
+import cors from 'cors'
+import connectionDB from './config/db.js'
+import router from './routes/postRoutes.js'
+import userRoute from './routes/userRoute.js'
+import authorize from './middleware/authorizeMiddleware.js'
+import {authMiddleware} from './middleware/authMiddleWare.js'
+connectionDB()
+
+const app = express()
+//ka matlab Express ki ETag caching band karna hai taake browser 
+// cached copy ki bajaye har request par fresh data aur 200 status code le.
+app.set('etag', false)
+
+
+
+app.use(cors({
+    origin:'http://localhost:5173'
+}))
+
+
+app.use(express.json())
+app.use('/api/posts', router)
+app.use('/api/user',userRoute)
+
+
+// app.get('/profile',authMiddleware,(req,res)=>{
+//     res.json({
+//         message:"protected route",
+//         user:req.user,
+//     })
+// })
+
+app.get("/profile",authMiddleware,authorize("user","admin"),(req,res)=>{ // here authorize is a function use
+    res.send("profile")
+})
+
+app.get("/admin",authMiddleware,authorize("admin"),(req,res)=>{
+    res.send("Admin Dashboard")
+})
+
+const PORT = process.env.PORT || 3000
+app.listen(PORT, () => {
+    console.log(`server run on port http://localhost:${PORT}`)
+})

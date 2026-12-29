@@ -4,7 +4,8 @@ import cors from 'cors'
 import connectionDB from './config/db.js'
 import router from './routes/postRoutes.js'
 import userRoute from './routes/userRoute.js'
-import { authMiddleware } from './middleware/authMiddleWare.js'
+import authorize from './middleware/authorizeMiddleware.js'
+import {authMiddleware} from './middleware/authMiddleWare.js'
 connectionDB()
 
 const app = express()
@@ -24,11 +25,19 @@ app.use('/api/posts', router)
 app.use('/api/user',userRoute)
 
 
-app.get('/profile',authMiddleware,(req,res)=>{
-    res.json({
-        message:"protected route",
-        user:req.user,
-    })
+// app.get('/profile',authMiddleware,(req,res)=>{
+//     res.json({
+//         message:"protected route",
+//         user:req.user,
+//     })
+// })
+
+app.get("/profile",authMiddleware,authorize("user","admin"),(req,res)=>{
+    res.send("profile")
+})
+
+app.get("/admin",authMiddleware,authorize("admin"),(req,res)=>{
+    res.send("Admin Dashboard")
 })
 
 const PORT = process.env.PORT || 3000
