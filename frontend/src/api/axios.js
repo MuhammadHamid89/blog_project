@@ -8,7 +8,7 @@ const api=axios.create({
 })
 // axios interceepter get methood token enbid in headers
 api.interceptors.request.use((config)=>{
-    const token=localStorage.getItem('accessToken') 
+    const token=localStorage.getItem('token') 
     if(token){
         config.headers.Authorization=`Bearer ${token}`
     }

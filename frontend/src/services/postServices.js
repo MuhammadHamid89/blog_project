@@ -1,3 +1,4 @@
+//service  ka muqsad api call performance kaha krni hain
 import api from "../api/axios";
 
 // export const getPosts=()=>{
@@ -16,7 +17,7 @@ export const getPostsById=(id)=>{
 }
 
 export const createPost=(postData)=>{
-    return api.post("posts",postData)
+    return api.post("/posts",postData)
 }
 
 export const updatePost=(id,postData)=>{
@@ -28,7 +29,7 @@ export const deletePost=(id)=>{
 }
 // request config
 export const createProtectPost=(postData,token)=>{
-    return api.get("/posts",postData,{
+    return api.post("/posts",postData,{
         headers:{
             Authorization:`Bearer ${token}`
         }
