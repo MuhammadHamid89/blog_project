@@ -6,3 +6,7 @@ export const askAI=async(prompt)=>{
     })
     return response.data
 }
+export const generateContent=async(formData)=>{
+    const response=await axios.post(`${API_URL}/api/ai/generate`,formData)
+    return response.data
+}

@@ -248,3 +248,11 @@ export default function BlogList(){
         </>
     )
 }
+
+-----------------------------------------------------------------------------------------------------
+
+----------------------- AI api test frontend .env file is-----------------------
+VITE_API_URL=http://localhost:3000
+
+but our project is
+VITE_API_URL=http://localhost:3000/api
